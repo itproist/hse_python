@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ car.brand }} {{ car.model }} - АвтоБюджет{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-5">
+            <i class="fas fa-car text-primary"></i> {{ car.brand }} {{ car.model }}
+        </h1>
+        <p class="lead">Детальная информация об автомобиле.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-info-circle"></i> Основная информация
+                    </h4>
+                    <div>
+                        <a href="{% url 'tracker:car_update' car.pk %}" class="btn btn-warning btn-sm">
+                            <i class="fas fa-edit"></i> Редактировать
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-bordered">
+                            <tr>
+                                <th>Марка:</th>
+                                <td>{{ car.brand }}</td>
+                            </tr>
+                            <tr>
+                                <th>Модель:</th>
+                                <td>{{ car.model }}</td>
+                            </tr>
+                            <tr>
+                                <th>Год выпуска:</th>
+                                <td>{{ car.year|default:"-" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Гос. номер:</th>
+                                <td>{{ car.license_plate|default:"Не указан" }}</td>
+                            </tr>
+                            <tr>
+                                <th>VIN-код:</th>
+                                <td>{{ car.vin|default:"Не указан" }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-bordered">
+                            <tr>
+                                <th>Тип топлива:</th>
+                                <td>{{ car.get_fuel_type_display }}</td>
+                            </tr>
+                            <tr>
+                                <th>Расход топлива:</th>
+                                <td>{{ car.fuel_consumption|default:"-" }} л/100км</td>
+                            </tr>
+                            <tr>
+                                <th>Начальный пробег:</th>
+                                <td>{{ car.initial_mileage }} км</td>
+                            </tr>
+                            <tr>
+                                <th>Текущий пробег:</th>
+                                <td>{{ car.current_mileage|default:car.initial_mileage }} км</td>
+                            </tr>
+                            <tr>
+                                <th>Дата покупки:</th>
+                                <td>{{ car.purchase_date|date:"d.m.Y"|default:"Не указана" }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                {% if car.notes %}
+                <div class="mt-4">
+                    <h6>Примечания</h6>
+                    <div class="card">
+                        <div class="card-body">
+                            {{ car.notes|linebreaks }}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Статистика -->
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Статистика</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <h2 class="text-danger">{{ car.total_expenses|floatformat:2 }} ₽</h2>
+                    <p class="text-muted">Общие расходы</p>
+                </div>
+                
+                <div class="list-group">
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <span>Количество расходов:</span>
+                            <span class="fw-bold">{{ car.expenses.count }}</span>
+                        </div>
+                    </div>
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <span>Стоимость 1 км:</span>
+                            <span class="fw-bold">
+                                {% if car.cost_per_km %}
+                                    {{ car.cost_per_km|floatformat:2 }} ₽
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <span>Пройдено:</span>
+                            <span class="fw-bold">
+                                {{ car.current_mileage|default:car.initial_mileage|add:car.initial_mileage|floatformat:0 }} км
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Быстрые действия -->
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0"><i class="fas fa-bolt"></i> Быстрые действия</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'tracker:expense_create' %}" class="btn btn-success">
+                        <i class="fas fa-plus-circle"></i> Добавить расход
+                    </a>
+                    <a href="{% url 'tracker:car_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-list"></i> Все автомобили
+                    </a>
+                    <a href="{% url 'tracker:car_delete' car.pk %}" class="btn btn-danger"
+                       onclick="return confirm('Удалить автомобиль {{ car.brand }} {{ car.model }}?')">
+                        <i class="fas fa-trash"></i> Удалить автомобиль
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Последние расходы для этого автомобиля -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history"></i> Последние расходы
+                    </h5>
+                    <a href="{% url 'tracker:expense_create' %}" class="btn btn-success btn-sm">
+                        <i class="fas fa-plus"></i> Добавить расход
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if car.expenses.all %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Дата</th>
+                                <th>Категория</th>
+                                <th>Сумма</th>
+                                <th>Пробег</th>
+                                <th>Описание</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in car.expenses.all|slice:":5" %}
+                            <tr>
+                                <td>{{ expense.date|date:"d.m.Y" }}</td>
+                                <td>
+                                    <span class="badge bg-primary">{{ expense.category.name }}</span>
+                                </td>
+                                <td class="text-danger fw-bold">{{ expense.amount }} ₽</td>
+                                <td>{{ expense.mileage|default:"-" }} км</td>
+                                <td>{{ expense.description|truncatechars:30|default:"-" }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{% url 'tracker:expense_detail' expense.pk %}" 
+                                           class="btn btn-outline-info btn-sm">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'tracker:expense_update' expense.pk %}" 
+                                           class="btn btn-outline-warning btn-sm">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <p class="text-muted">Нет расходов для этого автомобиля</p>
+                    <a href="{% url 'tracker:expense_create' %}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Добавить первый расход
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            {% if car.expenses.count > 5 %}
+            <div class="card-footer text-end">
+                <a href="{% url 'tracker:expense_list' %}?car={{ car.pk }}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-list"></i> Все расходы этого автомобиля
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

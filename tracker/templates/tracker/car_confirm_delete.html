@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Удаление автомобиля - АвтоБюджет{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-exclamation-triangle"></i> Подтверждение удаления
+                </h4>
+            </div>
+            <div class="card-body text-center">
+                <div class="alert alert-danger">
+                    <h5>Внимание!</h5>
+                    <p>Вы собираетесь удалить автомобиль:</p>
+                    <h4>{{ car.brand }} {{ car.model }} ({{ car.year|default:"-" }})</h4>
+                    <p class="mb-0">
+                        <i class="fas fa-exclamation-circle"></i>
+                        Это действие удалит автомобиль и все связанные с ним расходы!
+                    </p>
+                </div>
+                
+                <div class="alert alert-warning">
+                    <h6>Связанные данные:</h6>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-ruble-sign"></i> Расходов: {{ car.expenses.count }}</li>
+                        <li><i class="fas fa-money-bill-wave"></i> Общая сумма: {{ car.total_expenses|floatformat:2 }} ₽</li>
+                    </ul>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="fas fa-trash"></i> Да, удалить автомобиль и все расходы
+                        </button>
+                        <a href="{% url 'tracker:car_detail' car.pk %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Отмена
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

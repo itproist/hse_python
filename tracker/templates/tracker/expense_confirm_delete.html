@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Удаление расхода - АвтоБюджет{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-exclamation-triangle"></i> Подтверждение удаления
+                </h4>
+            </div>
+            <div class="card-body text-center">
+                <div class="alert alert-danger">
+                    <h5>Внимание!</h5>
+                    <p>Вы собираетесь удалить расход:</p>
+                    <h4 class="text-danger">
+                        {{ expense.date|date:"d.m.Y" }} - {{ expense.amount }} ₽
+                    </h4>
+                    <p>
+                        {{ expense.category.name }} для {{ expense.car.brand }} {{ expense.car.model }}
+                    </p>
+                    <p class="mb-0">
+                        <i class="fas fa-exclamation-circle"></i>
+                        Это действие нельзя отменить!
+                    </p>
+                </div>
+                
+                <div class="alert alert-info">
+                    <h6>Информация о расходе:</h6>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-calendar"></i> Дата: {{ expense.date|date:"d.m.Y" }}</li>
+                        <li><i class="fas fa-car"></i> Автомобиль: {{ expense.car.brand }} {{ expense.car.model }}</li>
+                        <li><i class="fas fa-tag"></i> Категория: {{ expense.category.name }}</li>
+                        <li><i class="fas fa-money-bill-wave"></i> Сумма: {{ expense.amount }} ₽</li>
+                        {% if expense.description %}
+                        <li><i class="fas fa-file-alt"></i> Описание: {{ expense.description|truncatechars:50 }}</li>
+                        {% endif %}
+                    </ul>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="fas fa-trash"></i> Да, удалить расход
+                        </button>
+                        <a href="{% url 'tracker:expense_detail' expense.pk %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Отмена
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

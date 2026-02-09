@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои автомобили - АвтоБюджет{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-5">
+            <i class="fas fa-car text-primary"></i> Мои автомобили
+        </h1>
+        <p class="lead">Управление вашими автомобилями.</p>
+    </div>
+</div>
+
+{% if not cars %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="alert alert-info">
+            <h4><i class="fas fa-info-circle"></i> У вас еще нет автомобилей</h4>
+            <p>Добавьте свой первый автомобиль для начала учета расходов:</p>
+            <a href="{% url 'tracker:car_create' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-plus"></i> Добавить автомобиль
+            </a>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row">
+    {% for car in cars %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ car.brand }} {{ car.model }}</h5>
+                <p class="card-text">
+                    <i class="fas fa-calendar"></i> <strong>Год:</strong> {{ car.year|default:"-" }}<br>
+                    <i class="fas fa-gas-pump"></i> <strong>Топливо:</strong> {{ car.get_fuel_type_display }}<br>
+                    <i class="fas fa-tachometer-alt"></i> <strong>Пробег:</strong> {{ car.current_mileage|default:car.initial_mileage }} км<br>
+                    <i class="fas fa-ruler"></i> <strong>Расход:</strong> {{ car.fuel_consumption|default:"-" }} л/100км<br>
+                    <i class="fas fa-ruble-sign text-danger"></i> <strong>Расходы:</strong> {{ car.total_expenses|floatformat:2 }} ₽
+                </p>
+                
+                {% if car.notes %}
+                <div class="alert alert-light mt-3">
+                    <small><i class="fas fa-sticky-note"></i> {{ car.notes|truncatechars:100 }}</small>
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <div class="btn-group w-100">
+                    <a href="{% url 'tracker:car_detail' car.pk %}" class="btn btn-outline-info btn-sm">
+                        <i class="fas fa-eye"></i> Подробнее
+                    </a>
+                    <a href="{% url 'tracker:car_update' car.pk %}" class="btn btn-outline-warning btn-sm">
+                        <i class="fas fa-edit"></i> Редактировать
+                    </a>
+                    <a href="{% url 'tracker:car_delete' car.pk %}" class="btn btn-outline-danger btn-sm"
+                       onclick="return confirm('Удалить автомобиль {{ car.brand }} {{ car.model }}?')">
+                        <i class="fas fa-trash"></i> Удалить
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="row mt-4">
+    <div class="col-12">
+        <a href="{% url 'tracker:car_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Добавить автомобиль
+        </a>
+        <a href="{% url 'tracker:dashboard' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Назад к панели
+        </a>
+    </div>
+</div>
+{% endblock %}

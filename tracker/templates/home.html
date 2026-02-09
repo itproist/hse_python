@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 text-center">
+        <h1 class="display-4 mb-4">Добро пожаловать в АвтоБюджет!</h1>
+        <p class="lead mb-4">
+            Система учета расходов на автомобиль. Контролируйте траты, анализируйте статистику, планируйте бюджет.
+        </p>
+        
+        {% if not user.is_authenticated %}
+        <div class="d-grid gap-2 d-md-flex justify-content-center">
+            <a href="{% url 'register' %}" class="btn btn-primary btn-lg px-4">
+                Начать учет
+            </a>
+            <a href="{% url 'login' %}" class="btn btn-outline-primary btn-lg px-4">
+                Войти
+            </a>
+        </div>
+        {% else %}
+        <div class="row mt-5">
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Панель управления</h5>
+                        <p class="card-text">Общая статистика</p>
+                        <a href="{% url 'tracker:dashboard' %}" class="btn btn-primary">Перейти</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Добавить расход</h5>
+                        <p class="card-text">Зафиксировать трату</p>
+                        <a href="{% url 'tracker:expense_create' %}" class="btn btn-success">Добавить</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Аналитика</h5>
+                        <p class="card-text">Графики и отчеты</p>
+                        <a href="{% url 'tracker:analytics' %}" class="btn btn-info">Смотреть</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
