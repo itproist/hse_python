@@ -52,16 +52,13 @@ class Car(models.Model):
         return reverse('car_detail', kwargs={'pk': self.pk})
     
     def total_expenses(self):
-        """Общая сумма расходов на автомобиль"""
         return sum(exp.amount for exp in self.expenses.all())
     
     def current_mileage(self):
-        """Текущий пробег (последняя запись)"""
         last_expense = self.expenses.filter(mileage__isnull=False).order_by('-date').first()
         return last_expense.mileage if last_expense else self.initial_mileage
     
     def cost_per_km(self):
-        """Стоимость 1 км пробега"""
         expenses = self.expenses.all()
         if expenses.count() > 1 and self.current_mileage() > self.initial_mileage:
             total_expenses = self.total_expenses()
@@ -71,11 +68,10 @@ class Car(models.Model):
         return 0
     
     def total_expenses(self):
-        """Общая сумма расходов на автомобиль"""
+
         return sum(exp.amount for exp in self.expenses.all()) or 0
     
     def current_mileage(self):
-        """Текущий пробег (последняя запись)"""
         last_expense = self.expenses.filter(mileage__isnull=False).order_by('-date').first()
         return last_expense.mileage if last_expense else self.initial_mileage
 
@@ -156,9 +152,7 @@ class Expense(models.Model):
         return reverse('expense_detail', kwargs={'pk': self.pk})
     
     def cost_per_km(self):
-        """Расчет стоимости 1 км пробега"""
         if self.mileage:
-            # Найдем предыдущий расход по этому автомобилю с указанием пробега
             prev_expense = Expense.objects.filter(
                 car=self.car,
                 date__lt=self.date,
@@ -172,7 +166,6 @@ class Expense(models.Model):
         return None
     
     def is_fueling(self):
-        """Проверка, является ли расход заправкой"""
         return self.category.name.lower() in ['топливо', 'заправка', 'бензин', 'дизель']
 
 # Модель для заправок (дополнительные данные)

@@ -27,7 +27,6 @@ DEBUG = True
 
 ALLOWED_HOSTS = ["*"]
 
-# Application definition
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -37,13 +36,11 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django.contrib.humanize', 
     
-    # Сторонние приложения
     'crispy_forms',
     'crispy_bootstrap5',
     'django_filters',
     'django_tables2',
     
-    # Наши приложения
     'tracker',
     'accounts',
 ]

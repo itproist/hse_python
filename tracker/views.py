@@ -14,8 +14,6 @@ from .forms import (
     ExpenseWithFuelingForm, CustomUserCreationForm
 )
 
-# ========== АВТОРИЗАЦИЯ И ПРОФИЛЬ ==========
-
 def register(request):
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST)
@@ -49,11 +47,8 @@ def profile(request):
     }
     return render(request, 'accounts/profile.html', context)
 
-# ========== ГЛАВНАЯ ПАНЕЛЬ ==========
-
 @login_required
 def dashboard(request):
-    """Панель управления с актуальными данными"""
     user = request.user
     today = datetime.now().date()
     
@@ -103,11 +98,8 @@ def dashboard(request):
     
     return render(request, 'tracker/dashboard.html', context)
 
-# ========== АВТОМОБИЛИ ==========
-
 @login_required
 def car_list(request):
-    """Список автомобилей пользователя"""
     user = request.user
     cars = Car.objects.filter(user=user)
     
@@ -118,7 +110,6 @@ def car_list(request):
 
 @login_required
 def car_create(request):
-    """Добавление нового автомобиля"""
     if request.method == 'POST':
         try:
             car = Car.objects.create(
@@ -148,7 +139,6 @@ def car_create(request):
 
 @login_required
 def car_update(request, pk):
-    """Редактирование автомобиля"""
     car = get_object_or_404(Car, pk=pk, user=request.user)
     
     if request.method == 'POST':
@@ -179,7 +169,6 @@ def car_update(request, pk):
 
 @login_required
 def car_delete(request, pk):
-    """Удаление автомобиля"""
     car = get_object_or_404(Car, pk=pk, user=request.user)
     
     if request.method == 'POST':
@@ -197,7 +186,6 @@ def car_detail(request, pk):
     car = get_object_or_404(Car, pk=pk, user=request.user)
     expenses = car.expenses.all().order_by('-date')
     
-    # Статистика по автомобилю
     stats = {
         'total_expenses': car.total_expenses(),
         'cost_per_km': car.cost_per_km(),
@@ -222,19 +210,17 @@ def car_detail(request, pk):
         'stats': stats,
         'category_stats': category_stats,
         'recent_expenses': recent_expenses,
-        'expenses': expenses[:20],  # для таблицы
+        'expenses': expenses[:20],  
     }
     return render(request, 'tracker/car_detail.html', context)
 
-# ========== РАСХОДЫ ==========
-
+# Список всех расходов с фильтрацией, сортировкой и поиском
 @login_required
 def expense_list(request):
-    """Список всех расходов с фильтрацией, сортировкой и поиском"""
     user = request.user
     expenses = Expense.objects.filter(user=user).select_related('car', 'category')
     
-    # ========== ПОИСК ==========
+    # Поиск
     search_query = request.GET.get('search', '')
     if search_query:
         expenses = expenses.filter(
@@ -244,17 +230,17 @@ def expense_list(request):
             Q(car__model__icontains=search_query)
         )
     
-    # ========== ФИЛЬТРАЦИЯ ПО КАТЕГОРИЯМ ==========
+    # Категория
     category_filter = request.GET.get('category', '')
     if category_filter:
         expenses = expenses.filter(category_id=category_filter)
     
-    # ========== ФИЛЬТРАЦИЯ ПО АВТОМОБИЛЮ ==========
+    # Автомобиль
     car_filter = request.GET.get('car', '')
     if car_filter:
         expenses = expenses.filter(car_id=car_filter)
     
-    # ========== ФИЛЬТРАЦИЯ ПО ДАТЕ ==========
+    # Дата
     date_from = request.GET.get('date_from', '')
     date_to = request.GET.get('date_to', '')
     
@@ -263,7 +249,7 @@ def expense_list(request):
     if date_to:
         expenses = expenses.filter(date__lte=date_to)
     
-    # ========== ФИЛЬТРАЦИЯ ПО СУММЕ ==========
+    # Сумма
     amount_min = request.GET.get('amount_min', '')
     amount_max = request.GET.get('amount_max', '')
     
@@ -272,7 +258,7 @@ def expense_list(request):
     if amount_max:
         expenses = expenses.filter(amount__lte=amount_max)
     
-    # ========== СОРТИРОВКА ==========
+    # Сортировка
     sort_by = request.GET.get('sort', '-date')
     valid_sorts = ['date', '-date', 'amount', '-amount', 'category__name', '-category__name', 
                    'car__brand', '-car__brand', 'mileage', '-mileage']
@@ -281,13 +267,12 @@ def expense_list(request):
         expenses = expenses.order_by(sort_by)
     else:
         expenses = expenses.order_by('-date')
-    
-    # ========== ПАГИНАЦИЯ ==========
-    paginator = Paginator(expenses, 15)  # 15 записей на страницу
+
+    paginator = Paginator(expenses, 15) 
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
     
-    # ========== СТАТИСТИКА ==========
+    # Статистика
     stats = {
         'total': expenses.aggregate(total=Sum('amount'))['total'] or 0,
         'count': expenses.count(),
@@ -367,18 +352,15 @@ def expense_create_with_fueling(request):
         form = ExpenseWithFuelingForm(request.POST, request.FILES, user=user)
         
         if form.is_valid():
-            # Создаем основной расход
             expense = form.save(commit=False)
             expense.user = user
             
-            # Если выбрана категория "Топливо" и указаны данные заправки
             if form.cleaned_data.get('volume') and form.cleaned_data.get('price_per_liter'):
                 expense.category = ExpenseCategory.objects.get(name='Топливо')
                 expense.amount = form.cleaned_data['volume'] * form.cleaned_data['price_per_liter']
             
             expense.save()
             
-            # Создаем запись о заправке
             if form.cleaned_data.get('volume'):
                 Fueling.objects.create(
                     expense=expense,
@@ -421,7 +403,6 @@ def expense_update(request, pk):
 
 @login_required
 def expense_delete(request, pk):
-    """Удаление расхода"""
     expense = get_object_or_404(Expense, pk=pk, user=request.user)
     
     if request.method == 'POST':
@@ -436,7 +417,6 @@ def expense_delete(request, pk):
 
 @login_required
 def expense_detail(request, pk):
-    """Просмотр деталей расхода"""
     expense = get_object_or_404(Expense, pk=pk, user=request.user)
     
     context = {
@@ -444,21 +424,17 @@ def expense_detail(request, pk):
     }
     return render(request, 'tracker/expense_detail.html', context)
 
-# ========== АНАЛИТИКА ==========
-
 @login_required
 def analytics(request):
     """Аналитика расходов"""
     user = request.user
     
-    # Основная статистика
     total_stats = {
         'total_spent': Expense.objects.filter(user=user).aggregate(total=Sum('amount'))['total'] or 0,
         'total_count': Expense.objects.filter(user=user).count(),
         'cars_count': Car.objects.filter(user=user).count(),
     }
     
-    # Статистика по категориям
     category_stats = Expense.objects.filter(user=user).values(
         'category__name'
     ).annotate(
@@ -467,14 +443,12 @@ def analytics(request):
         avg=Avg('amount')
     ).order_by('-total')
     
-    # Расчет процентов для категорий
     for stat in category_stats:
         if total_stats['total_spent'] > 0:
             stat['percentage'] = (stat['total'] / total_stats['total_spent']) * 100
         else:
             stat['percentage'] = 0
     
-    # Статистика по автомобилям
     car_stats = []
     for car in Car.objects.filter(user=user):
         car_expenses = car.expenses.all()
@@ -505,11 +479,8 @@ def analytics(request):
     
     return render(request, 'tracker/analytics.html', context)
 
-# ========== АПИ И ДОПОЛНИТЕЛЬНЫЕ ВОЗМОЖНОСТИ ==========
-
 @login_required
 def api_monthly_stats(request):
-    """API для получения статистики по месяцам (для графиков)"""
     user = request.user
     months = int(request.GET.get('months', 6))
     
@@ -530,11 +501,9 @@ def api_monthly_stats(request):
 
 @login_required
 def export_expenses_csv(request):
-    """Экспорт расходов в CSV с учетом фильтров"""
     user = request.user
     expenses = Expense.objects.filter(user=user)
     
-    # Применяем те же фильтры, что и в списке
     search_query = request.GET.get('search', '')
     if search_query:
         expenses = expenses.filter(
@@ -595,14 +564,11 @@ def export_expenses_csv(request):
 
 @login_required
 def upcoming_maintenance(request):
-    """Предстоящее ТО"""
     user = request.user
     cars = Car.objects.filter(user=user)
     
     upcoming = []
     for car in cars:
-        # Здесь можно добавить логику расчета следующего ТО
-        # Например, на основе пробега или даты последнего ТО
         last_maintenance = car.expenses.filter(
             category__name__icontains='обслуживание'
         ).order_by('-date').first()
@@ -620,23 +586,18 @@ def upcoming_maintenance(request):
     }
     return render(request, 'tracker/upcoming_maintenance.html', context)
 
-# ========== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ==========
-
 def calculate_avg_monthly(user):
-    """Расчет среднемесячных расходов"""
     expenses = Expense.objects.filter(user=user)
     
     if not expenses.exists():
         return 0
     
-    # Находим первый и последний расход
     first_expense = expenses.order_by('date').first()
     last_expense = expenses.order_by('-date').first()
     
     if not first_expense or not last_expense:
         return 0
     
-    # Вычисляем количество месяцев
     delta_months = (last_expense.date.year - first_expense.date.year) * 12 + \
                    (last_expense.date.month - first_expense.date.month) + 1
     
@@ -647,7 +608,6 @@ def calculate_avg_monthly(user):
     return total_amount
 
 def get_monthly_expenses(user, months=6):
-    """Получение расходов по месяцам"""
     from django.db.models.functions import TruncMonth
     
     today = datetime.now()
@@ -664,13 +624,11 @@ def get_monthly_expenses(user, months=6):
         count=Count('id')
     ).order_by('month')
     
-    # Форматируем данные для графика
     result = []
     for i in range(months):
         month_date = today - timedelta(days=30*i)
         month_str = month_date.strftime('%b %Y')
-        
-        # Находим расходы за этот месяц
+    
         month_expense = next(
             (item for item in monthly_expenses if 
              item['month'].month == month_date.month and 
@@ -686,11 +644,8 @@ def get_monthly_expenses(user, months=6):
     
     return list(reversed(result))
 
-# ========== НАСТРОЙКИ И КАТЕГОРИИ ==========
-
 @login_required
 def category_list(request):
-    """Список категорий"""
     categories = ExpenseCategory.objects.all()
     
     context = {

@@ -87,7 +87,6 @@
 {% block extra_js %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Автозаполнение даты сегодняшним днем, если поле пустое
     const dateField = document.getElementById('date');
     if (dateField && !dateField.value) {
         const today = new Date().toISOString().split('T')[0];

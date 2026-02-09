@@ -1,4 +1,3 @@
-/* Основные стили */
 :root {
     --primary-color: #0d6efd;
     --secondary-color: #6c757d;
@@ -24,7 +23,6 @@ main {
     padding-bottom: 40px;
 }
 
-/* Навигация */
 .navbar {
     box-shadow: 0 2px 4px rgba(0,0,0,.1);
 }
@@ -34,7 +32,6 @@ main {
     font-size: 1.5rem;
 }
 
-/* Карточки */
 .card {
     border: none;
     border-radius: 10px;
@@ -61,7 +58,6 @@ main {
     font-weight: 600;
 }
 
-/* Таблицы */
 .table {
     border-radius: 8px;
     overflow: hidden;
@@ -84,7 +80,6 @@ main {
     background-color: rgba(13, 110, 253, 0.05);
 }
 
-/* Кнопки */
 .btn {
     border-radius: 6px;
     padding: 8px 20px;
@@ -108,7 +103,6 @@ main {
     transform: translateY(-1px);
 }
 
-/* Формы */
 .form-control, .form-select {
     border-radius: 6px;
     border: 1px solid #dee2e6;
@@ -128,7 +122,6 @@ main {
     color: var(--dark-color);
 }
 
-/* Статистические блоки */
 .stats-card {
     text-align: center;
     padding: 25px 15px;
@@ -152,7 +145,6 @@ main {
     font-size: 0.9rem;
 }
 
-/* Прогресс-бары */
 .progress {
     height: 10px;
     border-radius: 5px;
@@ -163,14 +155,12 @@ main {
     border-radius: 5px;
 }
 
-/* Алерты */
 .alert {
     border-radius: 8px;
     border: none;
     padding: 15px 20px;
 }
 
-/* Пагинация */
 .pagination .page-link {
     border-radius: 6px;
     margin: 0 3px;
@@ -183,7 +173,6 @@ main {
     border-color: var(--primary-color);
 }
 
-/* Фильтры */
 .filter-card {
     background-color: var(--light-color);
     border-radius: 8px;
@@ -191,13 +180,11 @@ main {
     margin-bottom: 20px;
 }
 
-/* Иконки */
 .icon-large {
     font-size: 1.5rem;
     margin-right: 8px;
 }
 
-/* Адаптивность */
 @media (max-width: 768px) {
     .display-4 {
         font-size: 2rem;
@@ -212,7 +199,6 @@ main {
     }
 }
 
-/* Анимации */
 @keyframes fadeIn {
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }

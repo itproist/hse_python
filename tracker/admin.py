@@ -3,13 +3,11 @@ from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
 from .models import Car, Expense, ExpenseCategory, Fueling, Maintenance
 
-# Расширяем админку пользователей
 class CustomUserAdmin(UserAdmin):
     list_display = ('username', 'email', 'first_name', 'last_name', 'is_staff', 'date_joined')
     list_filter = ('is_staff', 'is_superuser', 'is_active', 'date_joined')
     search_fields = ('username', 'email', 'first_name', 'last_name')
 
-# Регистрируем модели
 class CarAdmin(admin.ModelAdmin):
     list_display = ('brand', 'model', 'year', 'user', 'fuel_type', 'purchase_date', 'purchase_price')
     list_filter = ('brand', 'fuel_type', 'year', 'user')
@@ -68,18 +66,15 @@ class MaintenanceAdmin(admin.ModelAdmin):
     list_filter = ('service_type', 'next_service_date')
     search_fields = ('service_type', 'expense__description')
 
-# Перерегистрируем UserAdmin
 admin.site.unregister(User)
 admin.site.register(User, CustomUserAdmin)
 
-# Регистрируем наши модели
 admin.site.register(Car, CarAdmin)
 admin.site.register(Expense, ExpenseAdmin)
 admin.site.register(ExpenseCategory, ExpenseCategoryAdmin)
 admin.site.register(Fueling, FuelingAdmin)
 admin.site.register(Maintenance, MaintenanceAdmin)
 
-# Настройки админки
 admin.site.site_header = 'АвтоБюджет - Администрирование'
 admin.site.site_title = 'АвтоБюджет'
 admin.site.index_title = 'Панель управления'
